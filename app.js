@@ -6,6 +6,7 @@ const duree = (a, b) => a === b ? an(a) : a < 0 && b < 0 ? `${-a}-${-b} av. J.-C
 const sur = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const cles = Object.keys(EMPIRES);
 const sceau = k => `<span class="sceau" style="--c:${EMPIRES[k].c}"><svg viewBox="0 0 24 24" aria-hidden="true">${DESSINS[EMPIRES[k].d]}</svg></span>`;
+const min = t => /^[XVI]+e /.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const nu = t => t.replace(/ (عليه السلام|رضي الله عنها|رضي الله عنه)/g, "");
 const PERSO = Object.fromEntries(PERSONNAGES.map(p => [p.qui, p]));
 const recitsDe = q => LIEUX.flatMap((l, i) => l.recits.map((x, j) => ({ l, i, j, x }))).filter(o => o.x.qui === q);
@@ -196,11 +197,11 @@ function ouvrirLieu(l, i = 0) {
   const n = ouvrir(`<h2>${l.nom}</h2>
     ${l.recits.length > 1 ? `<div class="onglets">${l.recits.map((x, j) => `<button data-lieu="${LIEUX.indexOf(l)}" data-recit="${j}" aria-pressed="${j === i}">${x.qui}</button>`).join("")}</div>` : ""}
     ${q?.img ? `<figure><img src="portraits/${q.img}.jpg" alt="${sur(r.qui)}"><figcaption>${q.vu}<small>${q.par}</small></figcaption></figure>` : ""}
-    <div class="tete">${q?.motif ? visage(q) : ""}<div><p class="qui">${r.qui}</p>${q ? `<p class="quand">Sa vie : ${q.vie[0].toLowerCase() + q.vie.slice(1)}</p>` : ""}</div></div>
-    <p class="quand evenement">Ce récit : ${r.quand[0].toLowerCase() + r.quand.slice(1)}</p>
+    <div class="tete">${q?.motif ? visage(q) : ""}<div><p class="qui">${r.qui}</p>${q ? `<p class="quand">Sa vie : ${min(q.vie)}</p>` : ""}</div></div>
+    <p class="quand evenement">Ce récit : ${min(r.quand)}</p>
     <h3>${r.titre}</h3><p>${r.texte}</p>
     <p class="lecon">${r.lecon}<small>Principe ${String(r.p).padStart(2, "0")}, ${r.ref}</small></p>
-    <p class="quand">La carte montre le monde en ${an(r.an)}.</p>${versLivre()}
+    <p class="quand">La carte montre le monde en ${an(r.an).replace(/\.$/, "")}.</p>${versLivre()}
     ${autres.length ? `<h3>Suivre ce personnage</h3><div class="liens">${autres.map(o => `<button data-lieu="${o.i}" data-recit="${o.j}"><span><b>${o.x.titre}</b><small>${o.l.nom}, ${an(o.x.an)}</small></span></button>`).join("")}</div>` : ""}
     ${q?.w ? `<div class="wiki" id="wiki" data-texte></div>` : ""}<div id="frise"></div>`);
   if (q?.w) wikipedia(q.w, n);
