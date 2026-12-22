@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stratégie & Pouvoir, le globe</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="globe"></div>
+
+<aside id="cote">
+  <h1>Stratégie &amp; Pouvoir</h1>
+  <div class="recherche"><input id="cherche" type="search" placeholder="Maroc, Rome, Khalid…" aria-label="Chercher un pays, un empire ou un personnage" autocomplete="off"><ul id="resultats" hidden></ul></div>
+  <div class="choix" role="group" aria-label="Listes">
+    <button data-vue="recits" aria-pressed="true">Récits du livre</button>
+    <button data-vue="empires" aria-pressed="false">Superposer</button>
+  </div>
+  <p id="aide"></p>
+  <ul id="liste"></ul>
+</aside>
+
+<main id="panneau" aria-live="polite" hidden></main>
+<p id="alerte" role="status" hidden></p>
+
+<footer>
+  <div class="ligne">
+    <button id="jouer" aria-label="Lancer le film de l'Histoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button class="pas" id="avant" aria-label="Changement précédent">‹</button>
+    <output id="date"></output>
+    <button class="pas" id="apres" aria-label="Changement suivant">›</button>
+    <div class="regle"><input type="range" id="annee" min="0" max="2000" step="1" aria-label="Année"><div id="graduations" aria-hidden="true"></div></div>
+    <button id="present">Aujourd'hui</button>
+    <button id="futur" disabled title="Avec le Tome III">Futur<small>Tome III</small></button>
+    <button id="relief" aria-pressed="false">Relief</button>
+  </div>
+</footer>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="donnees.js"></script>
+<script src="frontieres.js"></script>
+<script src="contenu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
