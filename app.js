@@ -6,6 +6,10 @@ const duree = (a, b) => a === b ? an(a) : a < 0 && b < 0 ? `${-a}-${-b} av. J.-C
 const sur = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const cles = Object.keys(EMPIRES);
 const sceau = k => `<span class="sceau" style="--c:${EMPIRES[k].c}"><svg viewBox="0 0 24 24" aria-hidden="true">${DESSINS[EMPIRES[k].d]}</svg></span>`;
+const nu = t => t.replace(/ (عليه السلام|رضي الله عنها|رضي الله عنه)/g, "");
+const PERSO = Object.fromEntries(PERSONNAGES.map(p => [p.qui, p]));
+const recitsDe = q => LIEUX.flatMap((l, i) => l.recits.map((x, j) => ({ l, i, j, x }))).filter(o => o.x.qui === q);
+const visage = p => p.motif ? `<span class="visage motif"><svg viewBox="0 0 24 24" aria-hidden="true">${MOTIFS[p.motif]}</svg></span>` : `<img class="visage" src="${VISAGES[p.img]}" alt="">`;
 const mobile = () => innerWidth <= 820;
 const sobre = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -67,7 +71,7 @@ const map = new maplibregl.Map({
       sentinel: { type: "raster", tileSize: 256, minzoom: 5, maxzoom: 14, tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"], attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> par EOX (données Copernicus 2016)' },
       relief: { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 12, tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], attribution: "Relief : Mapzen, AWS" },
       etats: { type: "geojson", data: col([]), generateId: true, attribution: "Frontières anciennes : Cliopatria, Seshat, CC BY 4.0, simplifiées. Pays actuels : Natural Earth" },
-      noms: vide, lignes: vide, apogees: vide, lieux: vide
+      noms: vide, lignes: vide, apogees: vide, lieux: vide, visages: vide
     },
     layers: [
       { id: "fond", type: "background", paint: { "background-color": "#0a1a33" } },
@@ -82,7 +86,8 @@ const map = new maplibregl.Map({
       { id: "noms", type: "symbol", source: "noms", filter: ["any", ["get", "ancien"], ["<=", ["get", "rang"], ["step", ["zoom"], 3, 2.5, 4, 3.5, 5, 4.5, 6, 5.5, 99]]], layout: { "text-field": ["get", "n"], "text-font": police, "text-max-width": 7, "text-padding": 2, "symbol-sort-key": ["get", "rang"],
         "text-size": ["interpolate", ["linear"], ["zoom"], 1, ["get", "t"], 6, ["*", ["get", "t"], 1.500]] }, paint: halo },
       { id: "lieux", type: "circle", source: "lieux", paint: { "circle-radius": ["case", ["get", "choisi"], 8, 5], "circle-color": ["case", ["get", "choisi"], "#fff", "#dcae52"], "circle-stroke-color": ["case", ["get", "choisi"], "#dcae52", "#1a1208"], "circle-stroke-width": ["case", ["get", "choisi"], 4, 1.500] } },
-      { id: "lieux-noms", type: "symbol", source: "lieux", minzoom: 2.600, layout: { "text-field": ["get", "n"], "text-font": police, "text-size": 13, "text-anchor": "left", "text-offset": [.8, 0], "text-optional": true }, paint: { ...halo, "text-color": "#ffd98a" } }
+      { id: "lieux-noms", type: "symbol", source: "lieux", minzoom: 2.600, layout: { "text-field": ["get", "n"], "text-font": police, "text-size": 13, "text-anchor": "left", "text-offset": [.8, 0], "text-optional": true }, paint: { ...halo, "text-color": "#ffd98a" } },
+      { id: "visages", type: "symbol", source: "visages", layout: { visibility: "none", "icon-image": ["get", "k"], "icon-offset": ["get", "o"], "icon-size": ["interpolate", ["linear"], ["zoom"], 1, .75, 4, 1.1], "icon-padding": 0, "symbol-sort-key": ["get", "rang"] } }
     ]
   }
 });
@@ -94,6 +99,23 @@ map.on("error", e => {
   if (["nasa", "sentinel"].includes(e.sourceId) && ++panne === 4) dire("Les images satellite ne se chargent pas. Vérifiez votre connexion Internet.");
 });
 function dire(t) { const a = $("#alerte"); a.textContent = t; a.hidden = false; clearTimeout(dire.t); dire.t = setTimeout(() => a.hidden = true, 6000); }
+
+/* Portraits ronds posés sur le globe */
+const charger = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });
+async function poserVisages() {
+  await pret;
+  await Promise.all(PERSONNAGES.map(async p => {
+    const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 96;
+    const i = await charger(p.motif ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-10 -10 44 44" fill="none" stroke="#f2eadb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-10" width="44" height="44" fill="#24523f" stroke="none"/>${MOTIFS[p.motif]}</svg>`)}` : VISAGES[p.img]);
+    x.beginPath(); x.arc(48, 48, 44, 0, 7); x.save(); x.clip(); x.drawImage(i, 0, 0, 96, 96); x.restore();
+    x.lineWidth = 5; x.strokeStyle = "#dcae52"; x.stroke();
+    map.addImage(p.qui, x.getImageData(0, 0, 96, 96), { pixelRatio: 2 });
+  }));
+  map.getSource("visages").setData(col(LIEUX.flatMap((l, i) => {
+    const r = l.recits.map((x, j) => ({ x, j })).filter(o => PERSO[o.x.qui]);
+    return r.map(({ x, j }, n) => point([l.lng, l.lat], { i, j, k: x.qui, rang: n, o: [(n - (r.length - 1) / 2) * 50, -34] }));
+  })));
+}
 
 /* ---------- Temps ---------- */
 let annee = FIN, lieu = null, demande = 0;
@@ -170,13 +192,18 @@ $("#panneau").onclick = e => {
 
 function ouvrirLieu(l, i = 0) {
   jouer(false);
-  const r = l.recits[i]; lieu = l;
-  ouvrir(`<h2>${l.nom}</h2>
+  const r = l.recits[i], q = PERSO[r.qui], autres = q ? recitsDe(r.qui).filter(o => o.x !== r) : []; lieu = l;
+  const n = ouvrir(`<h2>${l.nom}</h2>
     ${l.recits.length > 1 ? `<div class="onglets">${l.recits.map((x, j) => `<button data-lieu="${LIEUX.indexOf(l)}" data-recit="${j}" aria-pressed="${j === i}">${x.qui}</button>`).join("")}</div>` : ""}
-    <p class="quand">${r.quand}</p><p class="qui">${r.qui}</p>
+    ${q?.img ? `<figure><img src="portraits/${q.img}.jpg" alt="${sur(r.qui)}"><figcaption>${q.vu}<small>${q.par}</small></figcaption></figure>` : ""}
+    <div class="tete">${q?.motif ? visage(q) : ""}<div><p class="qui">${r.qui}</p>${q ? `<p class="quand">Sa vie : ${q.vie[0].toLowerCase() + q.vie.slice(1)}</p>` : ""}</div></div>
+    <p class="quand evenement">Ce récit : ${r.quand[0].toLowerCase() + r.quand.slice(1)}</p>
     <h3>${r.titre}</h3><p>${r.texte}</p>
     <p class="lecon">${r.lecon}<small>Principe ${String(r.p).padStart(2, "0")}, ${r.ref}</small></p>
-    <p class="quand">La carte montre le monde en ${an(r.an)}.</p>${versLivre()}<div id="frise"></div>`);
+    <p class="quand">La carte montre le monde en ${an(r.an)}.</p>${versLivre()}
+    ${autres.length ? `<h3>Suivre ce personnage</h3><div class="liens">${autres.map(o => `<button data-lieu="${o.i}" data-recit="${o.j}"><span><b>${o.x.titre}</b><small>${o.l.nom}, ${an(o.x.an)}</small></span></button>`).join("")}</div>` : ""}
+    ${q?.w ? `<div class="wiki" id="wiki" data-texte></div>` : ""}<div id="frise"></div>`);
+  if (q?.w) wikipedia(q.w, n);
   allerA(r.an); dessiner(); viser(l.lng, l.lat, 4.300);
   frise(l.lng, l.lat, page);
 }
@@ -194,7 +221,7 @@ async function wikipedia(titre, n) {
     if (!r.ok) return;
     const w = await r.json(), z = $("#wiki");
     if (n !== page || !z || !w.extract) return;
-    const img = w.thumbnail?.source?.startsWith("https://upload.wikimedia.org/") ? `<img src="${sur(w.thumbnail.source)}" alt="">` : "";
+    const img = !("texte" in z.dataset) && w.thumbnail?.source?.startsWith("https://upload.wikimedia.org/") ? `<img src="${sur(w.thumbnail.source)}" alt="">` : "";
     z.innerHTML = `${img}<p>${sur(w.extract)}</p><small>Extrait de <a href="https://fr.wikipedia.org/wiki/${encodeURIComponent(titre.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipédia</a>, CC BY-SA</small>`;
   } catch { /* sans connexion, la fiche reste utile sans l'extrait */ }
 }
@@ -227,7 +254,7 @@ let survole = null;
 const eteindre = () => { if (survole !== null) map.setFeatureState({ source: "etats", id: survole }, { survol: false }); survole = null; };
 map.on("mousemove", e => {
   if (!map.getLayer("lieux")) return;
-  const f = map.queryRenderedFeatures(e.point, { layers: ["lieux", "etats"] })[0];
+  const f = map.queryRenderedFeatures(e.point, { layers: ["visages", "lieux", "etats"] })[0];
   map.getCanvas().style.cursor = f ? "pointer" : "";
   const id = f?.layer.id === "etats" ? f.id : null;
   if (id === survole) return;
@@ -235,7 +262,9 @@ map.on("mousemove", e => {
   if (id !== null && id !== undefined) { survole = id; map.setFeatureState({ source: "etats", id }, { survol: true }); }
 });
 map.on("click", e => {
-  const { x, y } = e.point, l = map.queryRenderedFeatures([[x - 9, y - 9], [x + 9, y + 9]], { layers: ["lieux"] })[0];
+  const { x, y } = e.point, v = vue === "personnages" && map.queryRenderedFeatures(e.point, { layers: ["visages"] })[0];
+  if (v) return ouvrirLieu(LIEUX[v.properties.i], v.properties.j);
+  const l = map.queryRenderedFeatures([[x - 9, y - 9], [x + 9, y + 9]], { layers: ["lieux"] })[0];
   if (l) return ouvrirLieu(LIEUX[l.properties.i]);
   jouer(false);
   const f = map.queryRenderedFeatures(e.point, { layers: ["etats"] }), { lng, lat } = e.lngLat.wrap();
@@ -254,20 +283,24 @@ async function toucherVide(lng, lat) {
 /* ---------- Colonne de gauche ---------- */
 let vue = "recits";
 function lister() {
-  $("#aide").textContent = vue === "recits" ? "Touchez un récit, un pays ou n'importe quel point du globe." : "Comparez les empires à leur plus grande étendue, même s'ils ont vécu à des siècles d'écart.";
-  $("#liste").innerHTML = vue === "recits"
-    ? LIEUX.map((l, i) => `<li><button data-i="${i}"><span>${l.nom}<small>${l.recits.map(r => r.qui.replace(/ (عليه السلام|رضي الله عنها|رضي الله عنه)/g, "")).join(", ")}</small></span></button></li>`).join("")
+  $("#aide").textContent = vue === "personnages" ? "Touchez un visage, ici ou sur le globe. Par respect, les prophètes, leurs familles et les Compagnons ont un simple motif." : vue === "recits" ? "Touchez un récit, un pays ou n'importe quel point du globe." : "Comparez les empires à leur plus grande étendue, même s'ils ont vécu à des siècles d'écart.";
+  $("#liste").innerHTML = vue === "personnages"
+    ? PERSONNAGES.map((p, i) => `<li><button data-p="${i}">${visage(p)}<span>${nu(p.qui)}<small>${p.vie}</small></span></button></li>`).join("")
+    : vue === "recits"
+    ? LIEUX.map((l, i) => `<li><button data-i="${i}"><span>${l.nom}<small>${l.recits.map(r => nu(r.qui)).join(", ")}</small></span></button></li>`).join("")
     : cles.map(k => `<li><button data-k="${k}" aria-pressed="${superposes.has(k)}">${sceau(k)}<span>${EMPIRES[k].nom}<small>${duree(EMPIRES[k].de, EMPIRES[k].a)}</small></span></button></li>`).join("");
 }
 $("#liste").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.i) return ouvrirLieu(LIEUX[+b.dataset.i]);
+  if (b.dataset.p) { const o = recitsDe(PERSONNAGES[+b.dataset.p].qui)[0]; return ouvrirLieu(o.l, o.j); }
   const k = b.dataset.k; superposes.has(k) ? superposes.delete(k) : superposes.add(k);
   b.setAttribute("aria-pressed", superposes.has(k)); dessiner();
   if (superposes.has(k)) viser(EMPIRES[k].ctr[1], EMPIRES[k].ctr[0], zoomPour(FRONTIERES[k].km2) - .4);
 };
 document.querySelectorAll(".choix button").forEach(b => b.onclick = () => {
-  vue = b.dataset.vue; document.querySelectorAll(".choix button").forEach(x => x.setAttribute("aria-pressed", x === b)); lister();
+  vue = b.dataset.vue; document.querySelectorAll(".choix button").forEach(x => x.setAttribute("aria-pressed", x === b)); lister(); $("#liste").scrollTo(0, 0);
+  pret.then(() => map.setLayoutProperty("visages", "visibility", vue === "personnages" ? "visible" : "none"));
 });
 
 const plat = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -306,4 +339,4 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("#panneau").hidd
 
 if (!mobile()) map.setPadding({ left: 290, bottom: 74 });
 pret.then(() => map.getSource("lignes").setData(col(LIGNES.map((c, d) => ({ type: "Feature", properties: { d }, geometry: { type: "MultiLineString", coordinates: c } })))));
-lister(); allerA(FIN); dessiner();
+lister(); allerA(FIN); dessiner(); poserVisages();

@@ -29,6 +29,17 @@ h1{font-size:25px;line-height:1.15}
 #liste [aria-pressed=false] .sceau{background:rgba(242,234,219,.14)}
 .sceau svg{display:block;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 
+.visage{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--or)}
+.motif{display:block;padding:7px;background:#24523f;color:var(--ivoire)}
+.motif svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#panneau figure{display:flex;gap:16px;align-items:flex-end;margin:14px 0 0}
+#panneau figure img{flex:none;width:150px;max-height:210px;object-fit:cover;border:1px solid var(--trait)}
+#panneau figcaption{font-size:13.5px;line-height:1.4;color:var(--doux)}
+#panneau figcaption small{display:block;margin-top:6px;font-size:12px}
+.tete{display:flex;align-items:center;gap:12px;margin-top:14px}
+.tete .quand{margin:0}.tete .qui{font-size:18px;line-height:1.3}
+.evenement{margin-top:12px}
+
 #panneau{position:fixed;right:20px;top:20px;width:372px;max-height:calc(100% - 114px);overflow-y:auto;background:var(--page);color:var(--encre);border-radius:6px;padding:22px 24px 24px;scrollbar-width:thin}
 #panneau :focus-visible{outline-color:var(--rouge)}
 .fermer{position:absolute;right:8px;top:8px;width:40px;height:40px;font-size:24px;line-height:1;color:var(--doux)}
@@ -81,6 +92,8 @@ footer{position:fixed;left:0;right:0;bottom:0;height:74px;padding:0 20px;backgro
   #cote #liste{display:flex;gap:4px;overflow-x:auto;margin:6px 0 0;padding:0 10px}
   #liste button{width:auto;white-space:nowrap;padding:5px 9px;font-size:14px}
   #liste small{display:none}
+  #liste .visage{width:34px;height:34px}.motif{padding:5px}
+  #panneau figure img{width:112px;max-height:150px}
   #panneau{left:0;right:0;top:auto;bottom:0;width:auto;max-height:54%;border-radius:12px 12px 0 0;z-index:5;padding:18px 18px 22px}
   footer{height:104px;padding:0 12px}
   .ligne{flex-wrap:wrap;gap:0 6px;align-content:center;justify-content:space-between}

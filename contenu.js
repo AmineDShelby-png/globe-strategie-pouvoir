@@ -111,3 +111,43 @@ window.LIEUX = [
   { id: "singapour", nom: "Singapour", lat: 1.35, lng: 103.82, recits: [
     { qui: "Lee Kuan Yew", quand: "1965", de: 1959, a: 1990, an: 1965, titre: "Une île sans rien", texte: "Exclue de la Malaisie, sans ressources, sans armée, dépendante de son voisin pour l'eau. Il en tire une conclusion simple : la seule richesse du pays, ce sont ses habitants.", lecon: "Quand on n'a pas de ressources, les gens sont la ressource.", p: 32, ref: "Partie 2, chapitre 7", empires: [] } ] }
 ];
+
+// Personnages, dans l'ordre du temps. qui : même nom que dans les récits.
+// img : portrait (outils/portraits.py). motif : dessin à la place du portrait, pour les prophètes, leurs familles et les Compagnons.
+window.MOTIFS = {
+  kaaba: '<path d="M5 7l7-3 7 3v11l-7 3-7-3zM5 7l7 3 7-3M12 10v11M5 11l7 3 7-3"/>',
+  lettre: '<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>',
+  caravane: '<path d="M12 21c0-5 .5-8 1-11M13 10c-2-4-6-4-9-2M13 10c1-4 5-5 8-3M13 10c-4 0-6 2-7 5M13 10c3 0 5 2 6 5M8 21h8"/>',
+  coupole: '<path d="M4 21v-7h16v7M3 21h18M6 14c0-5 3-7 6-9 3 2 6 4 6 9M12 5V2"/>',
+  registre: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14M7 9h2M7 12h2M15 9h2M15 12h2"/>',
+  sabre: '<path d="M5 3c9 2 14 7 15 15-5-7-9-10-15-15zM15 18l5-3M19 18l2 3"/>'
+};
+window.PERSONNAGES = [
+  { qui: "Sayyidunâ Ibrahim عليه السلام et Hajar", vie: "Date traditionnelle", motif: "kaaba" },
+  { qui: "Sayyidunâ Sulayman عليه السلام", vie: "Vers le Xe siècle av. J.-C., selon la tradition", motif: "lettre" },
+  { qui: "Cyrus II", vie: "Vers 600-530 av. J.-C.", img: "cyrus", w: "Cyrus le Grand", vu: "Relief de Pasargades, en Iran, souvent associé à Cyrus sans certitude", par: "Photo Surenae, CC BY-SA 4.0" },
+  { qui: "Alexandre le Grand", vie: "356-323 av. J.-C.", img: "alexandre", w: "Alexandre le Grand", vu: "Tête sculptée à Alexandrie, IIIe siècle av. J.-C.", par: "Photo Richard Mortel, CC BY 2.0" },
+  { qui: "Hannibal Barca", vie: "247-183 av. J.-C.", img: "hannibal", w: "Hannibal Barca", vu: "Buste trouvé à Capoue, attribué à Hannibal sans certitude", par: "Photo Alinari, domaine public" },
+  { qui: "Auguste", vie: "63 av. J.-C.-14", img: "auguste", w: "Auguste", vu: "Buste avec la couronne civique, Glyptothèque de Munich", par: "Photo Dan Mihai Pitea, CC BY-SA 4.0" },
+  { qui: "Ummunâ Khadija رضي الله عنها", vie: "Vers 555-619", motif: "caravane" },
+  { qui: "Sayyidunâ Muhammad ﷺ", vie: "Vers 570-632", motif: "coupole" },
+  { qui: "Sayyidunâ Omar رضي الله عنه", vie: "Vers 584-644", motif: "registre" },
+  { qui: "Khalid ibn al-Walid رضي الله عنه", vie: "Mort en 642", motif: "sabre" },
+  { qui: "Dihya, dite la Kahina", vie: "Morte vers 700", img: "kahina", w: "Dihya", vu: "Statue moderne à Khenchela, en Algérie. Aucun portrait d'époque n'est connu", par: "CC0" },
+  { qui: "Tariq ibn Ziyad", vie: "Mort vers 720", img: "tariq", w: "Tariq ibn Ziyad", vu: "Dessin imaginé au XIXe siècle. Aucun portrait d'époque n'est connu", par: "Theodor Hosemann, domaine public" },
+  { qui: "Salah ad-Din al-Ayyubi", vie: "Vers 1138-1193", img: "saladin", w: "Saladin", vu: "Monnaie de cuivre frappée à son nom", par: "Photo CNG Coins, CC BY-SA 2.5" },
+  { qui: "Gengis Khan", vie: "Vers 1162-1227", img: "gengis", w: "Gengis Khan", vu: "Album impérial de la dynastie Yuan, XIVe siècle", par: "Domaine public" },
+  { qui: "Mansa Musa", vie: "Mort vers 1337", img: "musa", w: "Mansa Moussa", vu: "Atlas catalan, 1375, une génération après sa mort", par: "Atelier d'Abraham Cresques, domaine public" },
+  { qui: "Mehmed II", vie: "1432-1481", img: "mehmed", w: "Mehmed II", vu: "Peint de son vivant, en 1480", par: "Gentile Bellini, domaine public" },
+  { qui: "Soliman le Législateur", vie: "1494-1566", img: "soliman", w: "Soliman le Magnifique", vu: "Miniature du Süleymannâme, 1558", par: "Domaine public" },
+  { qui: "Napoléon Bonaparte", vie: "1769-1821", img: "napoleon", w: "Napoléon Ier", vu: "Dans son bureau des Tuileries, 1812", par: "Jacques-Louis David, domaine public" },
+  { qui: "Simón Bolívar", vie: "1783-1830", img: "bolivar", w: "Simón Bolívar", vu: "Peint en 1895, bien après sa mort", par: "Arturo Michelena, domaine public" },
+  { qui: "Shaka", vie: "Vers 1787-1828", img: "shaka", w: "Chaka (roi zoulou)", vu: "Dessin attribué à James King, un marchand qui l'a rencontré vers 1825", par: "Domaine public" },
+  { qui: "L'imam Chamil", vie: "1797-1871", img: "chamil", w: "Chamil", vu: "Photographié en 1859, l'année de sa reddition", par: "Andreï Denier, domaine public" },
+  { qui: "Yaa Asantewaa", vie: "Vers 1840-1921", img: "yaa", w: "Yaa Asantewaa", vu: "Buste moderne à son musée d'Ejisu, au Ghana", par: "Photo Noahalorwu, CC BY-SA 4.0" },
+  { qui: "Abdelkrim al-Khattabi", vie: "Vers 1882-1963", img: "abdelkrim", w: "Abdelkrim el-Khattabi", vu: "Photographié pendant une interview, années 1920", par: "José María Díaz Casariego, domaine public" },
+  { qui: "Vo Nguyen Giap", vie: "1911-2013", img: "giap", w: "Võ Nguyên Giáp", vu: "Photo de 1957", par: "Domaine public" },
+  { qui: "Lee Kuan Yew", vie: "1923-2015", img: "lee", w: "Lee Kuan Yew", vu: "À la Maison-Blanche, 1975", par: "White House Photographic Office, domaine public" },
+  { qui: "Patrice Lumumba", vie: "1925-1961", img: "lumumba", w: "Patrice Lumumba", vu: "À Bruxelles, janvier 1960, pendant la Table ronde", par: "Harry Pot, Anefo, CC BY-SA 3.0 NL" },
+  { qui: "Thomas Sankara", vie: "1949-1987", img: "sankara", w: "Thomas Sankara", vu: "Discours à Harlem, 1984", par: "Ernest Harsch, The Militant, domaine public" }
+];
