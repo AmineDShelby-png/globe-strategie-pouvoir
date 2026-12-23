@@ -10,7 +10,8 @@ const min = t => /^[XVI]+e /.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const nu = t => t.replace(/ (عليه السلام|رضي الله عنها|رضي الله عنه)/g, "");
 const PERSO = Object.fromEntries(PERSONNAGES.map(p => [p.qui, p]));
 const recitsDe = q => LIEUX.flatMap((l, i) => l.recits.map((x, j) => ({ l, i, j, x }))).filter(o => o.x.qui === q);
-const visage = p => p.motif ? `<span class="visage motif"><svg viewBox="0 0 24 24" aria-hidden="true">${MOTIFS[p.motif]}</svg></span>` : `<img class="visage" src="${VISAGES[p.img]}" alt="">`;
+const image = p => p.sceau ? `data:image/svg+xml,${encodeURIComponent(SCEAUX[p.sceau])}` : VISAGES[p.img];
+const visage = p => `<img class="visage${p.sceau ? " rond" : ""}" src="${image(p)}" alt="">`;
 const mobile = () => innerWidth <= 820;
 const sobre = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -107,9 +108,9 @@ async function poserVisages() {
   await pret;
   await Promise.all(PERSONNAGES.map(async p => {
     const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 96;
-    const i = await charger(p.motif ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-10 -10 44 44" fill="none" stroke="#f2eadb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-10" width="44" height="44" fill="#24523f" stroke="none"/>${MOTIFS[p.motif]}</svg>`)}` : VISAGES[p.img]);
-    x.beginPath(); x.arc(48, 48, 44, 0, 7); x.save(); x.clip(); x.drawImage(i, 0, 0, 96, 96); x.restore();
-    x.lineWidth = 5; x.strokeStyle = "#dcae52"; x.stroke();
+    const i = await charger(image(p));
+    x.beginPath(); x.arc(48, 48, 44, 0, 7); if (p.sceau) x.drawImage(i, 1.5, 1.5, 93, 93); else { x.save(); x.clip(); x.drawImage(i, 0, 0, 96, 96); x.restore(); }
+    if (!p.sceau) { x.lineWidth = 5; x.strokeStyle = "#dcae52"; x.stroke(); }
     map.addImage(p.qui, x.getImageData(0, 0, 96, 96), { pixelRatio: 2 });
   }));
   map.getSource("visages").setData(col(LIEUX.flatMap((l, i) => {
@@ -196,8 +197,8 @@ function ouvrirLieu(l, i = 0) {
   const r = l.recits[i], q = PERSO[r.qui], autres = q ? recitsDe(r.qui).filter(o => o.x !== r) : []; lieu = l;
   const n = ouvrir(`<h2>${l.nom}</h2>
     ${l.recits.length > 1 ? `<div class="onglets">${l.recits.map((x, j) => `<button data-lieu="${LIEUX.indexOf(l)}" data-recit="${j}" aria-pressed="${j === i}">${x.qui}</button>`).join("")}</div>` : ""}
-    ${q?.img ? `<figure><img src="portraits/${q.img}.jpg" alt="${sur(r.qui)}"><figcaption>${q.vu}<small>${q.par}</small></figcaption></figure>` : ""}
-    <div class="tete">${q?.motif ? visage(q) : ""}<div><p class="qui">${r.qui}</p>${q ? `<p class="quand">Sa vie : ${min(q.vie)}</p>` : ""}</div></div>
+    ${q?.img ? `<figure><img src="portraits/${q.img}.jpg" alt="${sur(r.qui)}"><figcaption>${q.vu}<small>${q.par}</small></figcaption></figure>` : q?.sceau ? `<figure class="medaillon"><img src="sceaux/${q.sceau}.svg" alt="Sceau au nom de ${sur(r.qui)}"><figcaption>${q.vu}<small>Sceau dessiné pour ce site, sans visage par respect</small></figcaption></figure>` : ""}
+    <div class="tete"><div><p class="qui">${r.qui}</p>${q ? `<p class="quand">Sa vie : ${min(q.vie)}</p>` : ""}</div></div>
     <p class="quand evenement">Ce récit : ${min(r.quand)}</p>
     <h3>${r.titre}</h3><p>${r.texte}</p>
     <p class="lecon">${r.lecon}<small>Principe ${String(r.p).padStart(2, "0")}, ${r.ref}</small></p>
@@ -284,7 +285,7 @@ async function toucherVide(lng, lat) {
 /* ---------- Colonne de gauche ---------- */
 let vue = "recits";
 function lister() {
-  $("#aide").textContent = vue === "personnages" ? "Touchez un visage, ici ou sur le globe. Par respect, les prophètes, leurs familles et les Compagnons ont un simple motif." : vue === "recits" ? "Touchez un récit, un pays ou n'importe quel point du globe." : "Comparez les empires à leur plus grande étendue, même s'ils ont vécu à des siècles d'écart.";
+  $("#aide").textContent = vue === "personnages" ? "Touchez un médaillon, ici ou sur le globe. Par respect, les prophètes, leurs familles et les Compagnons ont un sceau à leur nom." : vue === "recits" ? "Touchez un récit, un pays ou n'importe quel point du globe." : "Comparez les empires à leur plus grande étendue, même s'ils ont vécu à des siècles d'écart.";
   $("#liste").innerHTML = vue === "personnages"
     ? PERSONNAGES.map((p, i) => `<li><button data-p="${i}">${visage(p)}<span>${nu(p.qui)}<small>${p.vie}</small></span></button></li>`).join("")
     : vue === "recits"

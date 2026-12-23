@@ -113,26 +113,18 @@ window.LIEUX = [
 ];
 
 // Personnages, dans l'ordre du temps. qui : même nom que dans les récits.
-// img : portrait (outils/portraits.py). motif : dessin à la place du portrait, pour les prophètes, leurs familles et les Compagnons.
-window.MOTIFS = {
-  kaaba: '<path d="M5 7l7-3 7 3v11l-7 3-7-3zM5 7l7 3 7-3M12 10v11M5 11l7 3 7-3"/>',
-  lettre: '<path d="M3 6h18v12H3zM3 6l9 7 9-7"/>',
-  caravane: '<path d="M12 21c0-5 .5-8 1-11M13 10c-2-4-6-4-9-2M13 10c1-4 5-5 8-3M13 10c-4 0-6 2-7 5M13 10c3 0 5 2 6 5M8 21h8"/>',
-  coupole: '<path d="M4 21v-7h16v7M3 21h18M6 14c0-5 3-7 6-9 3 2 6 4 6 9M12 5V2"/>',
-  registre: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14M7 9h2M7 12h2M15 9h2M15 12h2"/>',
-  sabre: '<path d="M5 3c9 2 14 7 15 15-5-7-9-10-15-15zM15 18l5-3M19 18l2 3"/>'
-};
+// img : portrait (outils/portraits.py). sceau : médaillon à son nom (outils/sceaux.py), pour les prophètes, leurs familles et les Compagnons.
 window.PERSONNAGES = [
-  { qui: "Sayyidunâ Ibrahim عليه السلام et Hajar", vie: "Date traditionnelle", motif: "kaaba" },
-  { qui: "Sayyidunâ Sulayman عليه السلام", vie: "Vers le Xe siècle av. J.-C., selon la tradition", motif: "lettre" },
+  { qui: "Sayyidunâ Ibrahim عليه السلام et Hajar", vie: "Date traditionnelle", sceau: "ibrahim", vu: "La Kaaba, élevée avec son fils Ismaïl" },
+  { qui: "Sayyidunâ Sulayman عليه السلام", vie: "Vers le Xe siècle av. J.-C., selon la tradition", sceau: "sulayman", vu: "La lettre envoyée à la reine de Saba" },
   { qui: "Cyrus II", vie: "Vers 600-530 av. J.-C.", img: "cyrus", w: "Cyrus le Grand", vu: "Relief de Pasargades, en Iran, souvent associé à Cyrus sans certitude", par: "Photo Surenae, CC BY-SA 4.0" },
   { qui: "Alexandre le Grand", vie: "356-323 av. J.-C.", img: "alexandre", w: "Alexandre le Grand", vu: "Tête sculptée à Alexandrie, IIIe siècle av. J.-C.", par: "Photo Richard Mortel, CC BY 2.0" },
   { qui: "Hannibal Barca", vie: "247-183 av. J.-C.", img: "hannibal", w: "Hannibal Barca", vu: "Buste trouvé à Capoue, attribué à Hannibal sans certitude", par: "Photo Alinari, domaine public" },
   { qui: "Auguste", vie: "63 av. J.-C.-14", img: "auguste", w: "Auguste", vu: "Buste avec la couronne civique, Glyptothèque de Munich", par: "Photo Dan Mihai Pitea, CC BY-SA 4.0" },
-  { qui: "Ummunâ Khadija رضي الله عنها", vie: "Vers 555-619", motif: "caravane" },
-  { qui: "Sayyidunâ Muhammad ﷺ", vie: "Vers 570-632", motif: "coupole" },
-  { qui: "Sayyidunâ Omar رضي الله عنه", vie: "Vers 584-644", motif: "registre" },
-  { qui: "Khalid ibn al-Walid رضي الله عنه", vie: "Mort en 642", motif: "sabre" },
+  { qui: "Ummunâ Khadija رضي الله عنها", vie: "Vers 555-619", sceau: "khadija", vu: "Le palmier des oasis, sur la route de ses caravanes" },
+  { qui: "Sayyidunâ Muhammad ﷺ", vie: "Vers 570-632", sceau: "muhammad", vu: "La coupole de Médine" },
+  { qui: "Sayyidunâ Omar رضي الله عنه", vie: "Vers 584-644", sceau: "omar", vu: "Le registre de son administration" },
+  { qui: "Khalid ibn al-Walid رضي الله عنه", vie: "Mort en 642", sceau: "khalid", vu: "Le sabre, pour « l'épée d'Allah »" },
   { qui: "Dihya, dite la Kahina", vie: "Morte vers 700", img: "kahina", w: "Dihya", vu: "Statue moderne à Khenchela, en Algérie. Aucun portrait d'époque n'est connu", par: "CC0" },
   { qui: "Tariq ibn Ziyad", vie: "Mort vers 720", img: "tariq", w: "Tariq ibn Ziyad", vu: "Dessin imaginé au XIXe siècle. Aucun portrait d'époque n'est connu", par: "Theodor Hosemann, domaine public" },
   { qui: "Salah ad-Din al-Ayyubi", vie: "Vers 1138-1193", img: "saladin", w: "Saladin", vu: "Monnaie de cuivre frappée à son nom", par: "Photo CNG Coins, CC BY-SA 2.5" },

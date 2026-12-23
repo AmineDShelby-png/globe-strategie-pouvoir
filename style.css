@@ -30,10 +30,11 @@ h1{font-size:25px;line-height:1.15}
 .sceau svg{display:block;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 
 .visage{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--or)}
-.motif{display:block;padding:7px;background:#24523f;color:var(--ivoire)}
-.motif svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.visage.rond{border:0}
 #panneau figure{display:flex;gap:16px;align-items:flex-end;margin:14px 0 0}
 #panneau figure img{flex:none;width:150px;max-height:210px;object-fit:cover;border:1px solid var(--trait)}
+#panneau .medaillon{align-items:center}
+#panneau .medaillon img{border:0;object-fit:contain}
 #panneau figcaption{font-size:13.5px;line-height:1.4;color:var(--doux)}
 #panneau figcaption small{display:block;margin-top:6px;font-size:12px}
 .tete{display:flex;align-items:center;gap:12px;margin-top:14px}
@@ -92,7 +93,7 @@ footer{position:fixed;left:0;right:0;bottom:0;height:74px;padding:0 20px;backgro
   #cote #liste{display:flex;gap:4px;overflow-x:auto;margin:6px 0 0;padding:0 10px}
   #liste button{width:auto;white-space:nowrap;padding:5px 9px;font-size:14px}
   #liste small{display:none}
-  #liste .visage{width:34px;height:34px}.motif{padding:5px}
+  #liste .visage{width:34px;height:34px}
   #panneau figure img{width:112px;max-height:150px}
   #panneau{left:0;right:0;top:auto;bottom:0;width:auto;max-height:54%;border-radius:12px 12px 0 0;z-index:5;padding:18px 18px 22px}
   footer{height:104px;padding:0 12px}
